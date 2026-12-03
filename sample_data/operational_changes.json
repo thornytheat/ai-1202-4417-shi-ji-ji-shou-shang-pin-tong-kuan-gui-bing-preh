@@ -1,0 +1,242 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "resale-new",
+        "title": "纸品寄售旧车站画册",
+        "detail": "旧车站画册保留画面和保护尺寸。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "画册",
+        "partner": "compatible-primer",
+        "tags": [
+          "纸品寄售",
+          "周末市集"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "width_cm": 30.0,
+        "fallback": 4000,
+        "quality": 0.95,
+        "flags": []
+      },
+      {
+        "identifier": "resale-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "resale-west",
+        "title": "纸品寄售纪念地图",
+        "detail": "地图记录折痕和版面年份。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "地图",
+        "partner": "specialty-layer",
+        "tags": [
+          "纸品寄售",
+          "周末市集"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "width_cm": 30.0,
+        "fallback": 4000,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "resale-west",
+        "title": "纸品寄售纪念地图",
+        "detail": "地图记录折痕和版面年份。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "地图",
+        "partner": "specialty-layer",
+        "tags": [
+          "纸品寄售",
+          "周末市集"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "width_cm": 30.0,
+        "fallback": 4000,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "resale-west",
+        "title": "纸品寄售纪念地图",
+        "detail": "地图记录折痕和版面年份。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "地图",
+        "partner": "specialty-layer",
+        "tags": [
+          "纸品寄售",
+          "周末市集"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "width_cm": 30.0,
+        "fallback": 4000,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "resale-empty",
+        "title": "纸品寄售旅行海报印次",
+        "detail": "同款海报印次微调，尺寸和画面没有改版。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "海报",
+        "partner": "compatible-primer",
+        "tags": [
+          "纸品寄售",
+          "周末市集"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "width_cm": 30.0,
+        "fallback": 4000,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "旧海报",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "旧海报",
+        "target": "纸品寄售",
+        "priority": 23
+      },
+      {
+        "source": "周末市集",
+        "target": "纸品寄售",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "resale-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "display_removed"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "resale-new",
+        "field": "price_cents",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "cent",
+        "value": 3500,
+        "origin": "registered"
+      },
+      {
+        "identifier": "resale-central",
+        "field": "price_cents",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "yuan",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "resale-west",
+        "field": "price_cents",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "cent",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "resale-west",
+        "field": "price_cents",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "cent",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "resale-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "cent",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "旧海报",
+    "at": 1780000680,
+    "amount": 1,
+    "width_cm": 30.0,
+    "limit": 4
+  }
+}

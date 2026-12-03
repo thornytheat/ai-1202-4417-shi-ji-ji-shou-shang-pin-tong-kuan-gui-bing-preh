@@ -13,6 +13,7 @@
 | M5 特征兼容 | 按采样和到达双时点读取成交估计分，并提供明确的目录兜底。 | observations | `src/stallresale/price_history/contracts.py` `src/stallresale/price_history/history.py` `src/stallresale/price_history/service.py` | `tests/test_price_history.py` |
 | M6 业务裁决 | 按照目录、匹配证据和实测信号编排同款归并后的曝光牌位。 | resale | `src/stallresale/duplicate_slots/contracts.py` `src/stallresale/duplicate_slots/selection.py` `src/stallresale/duplicate_slots/service.py` | `tests/test_duplicate_slots.py` |
 | M7 签发和回读 | 生成同款归并后的曝光牌位的可追溯摘要，根据实时生效版本校验反馈与回读。 | receipt、feedback | `src/stallresale/display_labels/contracts.py` `src/stallresale/display_labels/audit.py` `src/stallresale/display_labels/service.py` | `tests/test_display_labels.py` |
+| M8 报价撤回与重签裁决 | 实测报价按撤回编号幂等撤回；撤回与测价并发都落账；旧回执保留当时报价；按依据优先级重新签发牌位并写明报价依据。 | quote_withdrawal | `src/stallresale/quote_withdrawals/contracts.py` `src/stallresale/quote_withdrawals/basis.py` `src/stallresale/quote_withdrawals/service.py` `src/stallresale/storage.py` `src/stallresale/duplicate_slots/selection.py` | `tests/test_quote_withdrawal.py` |
 
 ## 边界与回归验证
 
@@ -28,5 +29,10 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/stallresale/item_neighbors/matching.py` | `tests/test_item_neighbors.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/stallresale/item_neighbors/service.py` | `tests/test_item_neighbors.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/stallresale/display_labels/audit.py` | `tests/test_display_labels.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-55 | 撤回与另一笔有效测价并发提交 | 乐观世代让后到的一笔 409 丢失 | 撤回写入独立台账并以 `BEGIN IMMEDIATE` 串行化，观测版本继续追加，两笔都生效 | `src/stallresale/quote_withdrawals/service.py` `src/stallresale/storage.py` | `tests/test_quote_withdrawal.py::TestQuoteWithdrawalFlow::test_concurrent_withdrawal_and_valid_measurement_both_take_effect` |
+| TRAP-56 | 同一撤回编号原样重试（含并发重试） | 重复撤回产生多条记录或重复生效 | 撤回编号主键 + 单据摘要校验，重放返回 `duplicate`，同编号异单 409 | `src/stallresale/quote_withdrawals/service.py` | `tests/test_quote_withdrawal.py::TestQuoteWithdrawalFlow::test_same_withdrawal_number_verbatim_retry_applies_once` |
+| TRAP-57 | 撤回后回读已签回执 | 换版校验把历史回执一律拦成 `edition_changed`，当时报价消失 | 回执为不可变快照，撤回台账不进入绑定版本；回读返回签发时的报价与依据 | `src/stallresale/display_labels/audit.py` `src/stallresale/desk.py` | `tests/test_quote_withdrawal.py::TestQuoteWithdrawalFlow::test_signed_receipt_remains_queryable_with_the_then_quote` |
+| TRAP-58 | 代表件最后一笔实测被撤回 | 停发牌位使可售同款查不到，或裸用同款价把品相价差带入报价 | 保留牌位，按“代表实测→同簇实测品相校正→目录兜底并标注”裁定，新回执写清 `quote_basis` | `src/stallresale/quote_withdrawals/basis.py` `src/stallresale/duplicate_slots/selection.py` | `tests/test_quote_withdrawal.py::TestQuoteWithdrawalFlow::test_withdrawal_reissues_slot_with_condition_aligned_basis` |
+| TRAP-59 | 撤回单生效边界与历史查询 | 未来生效的撤回提前抹掉早期决策的报价 | 撤回按 `effective_at <= 查询时刻` 过滤，观测版本不可变 | `src/stallresale/price_history/service.py` `src/stallresale/storage.py` | `tests/test_quote_withdrawal.py::TestQuoteWithdrawalFlow::test_withdrawal_is_invisible_before_its_effective_time` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

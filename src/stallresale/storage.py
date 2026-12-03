@@ -88,6 +88,17 @@ CREATE TABLE IF NOT EXISTS actions (
     PRIMARY KEY(principal, action_id)
 );
 CREATE INDEX IF NOT EXISTS actions_item ON actions(item_id, kind, happened);
+CREATE TABLE IF NOT EXISTS quote_withdrawals (
+    withdrawal_id TEXT PRIMARY KEY,
+    digest TEXT NOT NULL,
+    identifier TEXT NOT NULL,
+    target_key TEXT NOT NULL,
+    effective_at INTEGER NOT NULL,
+    recorded_at INTEGER NOT NULL,
+    document TEXT NOT NULL,
+    result TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS quote_withdrawals_effective ON quote_withdrawals(effective_at);
 '''
 
 
@@ -212,3 +223,34 @@ class ResaleJournal:
         offer_label_form = {'actor':booth_agent_principal,'action':action_id,'request':request_id,'item':item_id,
                     'kind':kind,'at':happened,'body':encoded(extra)}
         self.sql.execute('INSERT INTO actions VALUES (:actor,:action,:request,:item,:kind,:at,:body)',offer_label_form)
+
+    def withdrawal(self, withdrawal_id):
+        register_row = self.sql.execute('SELECT * FROM quote_withdrawals WHERE withdrawal_id=?',
+                                        (withdrawal_id,)).fetchone()
+        return dict(register_row) if register_row is not None else None
+
+    def save_withdrawal(self, *, withdrawal_id, digest, identifier, target_key, effective_at,
+                        recorded_at, document, result):
+        self.sql.execute('INSERT INTO quote_withdrawals VALUES (?,?,?,?,?,?,?,?)',
+                         (withdrawal_id, digest, identifier, target_key, effective_at,
+                          recorded_at, encoded(document), encoded(result)))
+
+    def withdrawals(self, as_of=None):
+        if as_of is None:
+            register_rows = self.sql.execute('SELECT * FROM quote_withdrawals ORDER BY rowid').fetchall()
+        else:
+            register_rows = self.sql.execute(
+                'SELECT * FROM quote_withdrawals WHERE effective_at<=? ORDER BY rowid', (as_of,)).fetchall()
+        return [dict(register_row) for register_row in register_rows]
+
+    def withdrawal_keys(self, as_of=None):
+        """Observation unique keys tombstoned by withdrawals effective at or before ``as_of``."""
+        tombstoned = set()
+        for register_row in self.withdrawals(as_of):
+            try:
+                identity = tuple(json.loads(register_row['target_key']))
+            except (ValueError, TypeError):
+                continue
+            if len(identity) == 5:
+                tombstoned.add(identity)
+        return tombstoned

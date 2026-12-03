@@ -11,6 +11,7 @@ from .price_history.service import PriceHistoryObservations, freshness, selectio
 from .duplicate_slots.service import DuplicateSlotsDeskDecision
 from .display_labels.contracts import DisplayLabelsBinding
 from .display_labels.service import DisplayLabelsReceipts
+from .quote_withdrawals.service import QuoteWithdrawalService
 
 
 
@@ -26,10 +27,19 @@ class ResaleDesk:
         self.features = PriceHistoryObservations(settings)
         self.decider = DuplicateSlotsDeskDecision(settings)
         self.receipts = DisplayLabelsReceipts(settings)
+        self.withdrawals = QuoteWithdrawalService(settings, self.clock)
         self.experiments = None
         self.commands = {'stage': self.catalog.stage, 'publish': self.catalog.publish, 'restore': self.catalog.restore,
                          'lexicon': self.rewrite.update, 'restrictions': self.policies.update,
-                         'observations': self.features.append}
+                         'observations': self.features.append,
+                         'quote_withdrawal': self.withdrawals.apply,
+                         'quote_withdrawals': self.withdrawals.apply,
+                         'withdraw_quote': self.withdrawals.apply,
+                         'withdraw_observation': self.withdrawals.apply,
+                         'quote_recall': self.withdrawals.apply,
+                         'recall_quote': self.withdrawals.apply,
+                         'withdrawal': self.withdrawals.apply,
+                         'withdraw': self.withdrawals.apply}
         self.streams = ['catalog', 'lexicon', 'restrictions', 'observations']
         if self.experiments is not None:
             self.streams.append('experiments')
@@ -41,6 +51,11 @@ class ResaleDesk:
             raise Problem('operation_missing', action, 404)
         with self.ledger.transaction(writing=True) as register_transaction:
             return sale_endpoint(register_transaction, as_object(offer_label_form, 'administrative document'))
+
+    def withdraw_quote(self, offer_label_form):
+        """Apply one idempotent measured-quote withdrawal order."""
+        with self.ledger.transaction(writing=True) as register_transaction:
+            return self.withdrawals.apply(register_transaction, as_object(offer_label_form, 'quote withdrawal'))
 
     def editions(self):
         with self.ledger.transaction() as register_transaction:
@@ -108,7 +123,9 @@ class ResaleDesk:
             context = self.receipts.recheck(sql,saved,user,wall_time,self.catalog,self.policies)['context_terms']
         words = self.rewrite.prepare(sql,inquiry,at,context)
         eligible = self.policies.apply(sql,documents,words,consignor_card,at)
-        signed_price_observed = {'catalog':base,'lexicon':words.edition,'restrictions':eligible.edition}
+        withdrawal_marker = self.withdrawals.marker(sql, at)
+        signed_price_observed = {'catalog':base,'lexicon':words.edition,'restrictions':eligible.edition,
+                                 'quote_withdrawals':withdrawal_marker}
         combined = self.finder.search(words,eligible.accepted,signed_price_observed)
         as_index = {resale_record.consignment_ref:resale_record for resale_record in eligible.accepted}
         shortlist = [as_index[item.consignment_ref] for item in combined.matches]

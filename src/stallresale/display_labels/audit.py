@@ -12,14 +12,18 @@ OUTPUT = 'display_groups'
 def assemble(consignor_card, consignor_card_terms, resale_hits, sale_review, offer_label, binding, lookup):
     offer_label_payload = offer_label.describe()
     offer_label_issued, visible, state = offer_label_payload.pop('items'),sale_review.accepted,offer_label_payload.pop('status')
+    quote_basis = offer_label_payload.pop('quote_basis', None)
     constraints = {'eligible_count':len(visible),'rejected':sale_review.reasons,'binding':binding.describe()}
     readback = {'context_terms':list(dict.fromkeys([*consignor_card_terms.terms,*consignor_card_terms.context_terms])),
                 'referenced_receipt':consignor_card.get('from_request') if consignor_card_terms.continuation else None}
     outputs = {'display_groups':offer_label_issued,'outcome':state,'details':offer_label_payload,'selection':lookup(offer_label_issued,consignor_card,offer_label_payload)}
-    return {**outputs,**constraints,**readback,
+    receipt = {**outputs,**constraints,**readback,
             'request_id':consignor_card['request_id'],'subject':consignor_card['subject'],'as_of':consignor_card['at'],
             'query':{'normalized':consignor_card_terms.text,'anchors':consignor_card_terms.anchors,'replacements':consignor_card_terms.replacements},
             'retrieval':{'channels':resale_hits.channels,'diagnostics':resale_hits.diagnostics,'fallback':resale_hits.reason}}
+    if quote_basis is not None:
+        receipt['quote_basis'] = quote_basis
+    return receipt
 
 
 def verified(display_result, versions):

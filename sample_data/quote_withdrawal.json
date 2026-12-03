@@ -1,0 +1,14 @@
+{
+  "withdrawal_id": "WD-20260528-north-01",
+  "identifier": "resale-north",
+  "reason": "measured_quote_retracted",
+  "effective_at": 1780000500,
+  "target": {
+    "field": "price_cents",
+    "sampled": 1780000240,
+    "received": 1780000265,
+    "schema": 2,
+    "unit": "cent",
+    "origin": "registered"
+  }
+}

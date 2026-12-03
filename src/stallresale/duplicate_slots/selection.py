@@ -50,6 +50,7 @@ def plan(resale_candidates, view, settings):
 
 
 from ..resale_intent.service import token_values
+from ..quote_withdrawals.basis import POLICY_VERSION, adjudicate_cluster, attach_basis
 
 
 def decide(resale_candidates, view, settings):
@@ -67,10 +68,17 @@ def decide(resale_candidates, view, settings):
         else:
             groups.append([resale_candidate])
     offer_label_issued = groups[:view.limit]
-    representatives = [cluster[0] for cluster in offer_label_issued]
     counts = {cluster[0].consignment_ref: len(cluster) for cluster in offer_label_issued}
-    return DuplicateSlotsDecision(placed(representatives, view.limit, 1, 'representative_of_same_design'), 'display_grouped',
-                    details={'offer_counts': counts, 'suppressed': len(resale_candidates) - len(groups)})
+    lines = []
+    basis_slots = []
+    for cluster in offer_label_issued:
+        basis = adjudicate_cluster(tuple(cluster), settings)
+        line = attach_basis(DuplicateSlotsLine(cluster[0], 1, 'representative_of_same_design'), basis)
+        lines.append(line)
+        basis_slots.append(basis.describe())
+    details = {'offer_counts': counts, 'suppressed': len(resale_candidates) - len(groups),
+               'quote_basis': {'policy': POLICY_VERSION, 'slots': basis_slots}}
+    return DuplicateSlotsDecision(tuple(lines), 'display_grouped', details=details)
 
 
 def explain(plan, resale_candidates, view):

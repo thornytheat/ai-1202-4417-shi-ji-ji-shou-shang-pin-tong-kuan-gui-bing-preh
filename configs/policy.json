@@ -23,5 +23,9 @@
   "citations": false,
   "collective_amount": false,
   "duplicate_overlap": 0.7,
-  "measurement_tolerance": 3
+  "measurement_tolerance": 3,
+  "quote_basis_policy": "condition_aligned_same_style_v1",
+  "condition_elasticity": 1.0,
+  "condition_band": 0.12,
+  "condition_adjustment_cap": 0.5
 }

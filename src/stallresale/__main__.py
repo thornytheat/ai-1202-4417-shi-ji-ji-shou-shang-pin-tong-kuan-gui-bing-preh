@@ -38,7 +38,10 @@ def parser():
     feedback.add_argument('input', type=Path)
     feedback.add_argument('--actor', default='reader')
     upload = commands.add_parser('load', help='apply a versioned operational document')
-    upload.add_argument('operation', choices=('stage', 'publish', 'restore', 'lexicon', 'restrictions', 'observations'))
+    upload.add_argument('operation', choices=('stage', 'publish', 'restore', 'lexicon', 'restrictions',
+                                                'observations', 'quote_withdrawal', 'quote_withdrawals',
+                                                'withdraw_quote', 'withdraw_observation',
+                                                'quote_recall', 'recall_quote'))
     upload.add_argument('input', type=Path)
     return root
 

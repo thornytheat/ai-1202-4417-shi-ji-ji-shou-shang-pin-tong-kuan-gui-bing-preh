@@ -17,6 +17,7 @@ class DuplicateSlotsLine:
     candidate: DuplicateSlotsCandidate
     quantity: int
     reason: str
+    quote_basis: object | None = None
 
     def describe(self):
         resale_record = self.candidate.entry
@@ -24,6 +25,7 @@ class DuplicateSlotsLine:
                 'district': resale_record.market_aisle, 'category': resale_record.visual_class, 'quantity': self.quantity,
                 'reason': self.reason, 'capacity': resale_record.display_units, 'width_cm': resale_record.print_width_cm,
                 'until': resale_record.display_until, 'signals': self.candidate.feature.describe(),
+                'quote_basis': self.quote_basis.describe() if self.quote_basis is not None else None,
                 'retrieval': self.candidate.match.describe()}
 
 

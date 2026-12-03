@@ -14,8 +14,15 @@ class PriceHistoryObservations:
     def at(self, register_transaction, resale_entries, as_of):
         published = register_transaction.edition('observations', at=as_of)
         grouped = partition_observations(published, resale_entries)
+        withdrawn_keys = register_transaction.withdrawal_keys(as_of)
         values = {}
         for item in resale_entries:
-            series = grouped[item.consignment_ref]
+            series = [observation for observation in grouped[item.consignment_ref]
+                      if observation.unique_key not in withdrawn_keys]
             values[item.consignment_ref] = select(series, as_of, item.typical_price_cents, self.settings)
         return published.marker, values
+
+    def withdraw(self, register_transaction, document, clock=None):
+        # Lazy import keeps the price-history package independent of the recall package.
+        from ..quote_withdrawals.service import QuoteWithdrawalService
+        return QuoteWithdrawalService(self.settings, clock).apply(register_transaction, document)

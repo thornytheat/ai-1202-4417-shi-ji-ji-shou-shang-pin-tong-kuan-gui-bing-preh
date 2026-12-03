@@ -27,6 +27,15 @@ python3 -m stallresale serve --seed
 
 `--input` 可以读取由 `working_register.json` 的 `query` 对象另存的请求。`load` 接收登记、签发、恢复、词典、限制和观测 JSON。
 
+## 实测报价撤回与牌位重签
+
+```sh
+python3 -m stallresale load quote_withdrawal sample_data/quote_withdrawal.json
+python3 -m stallresale resale '旧海报' --request-id after-withdrawal
+```
+
+撤回单以 `withdrawal_id` 幂等：同一编号原样重试只生效一次，并发的撤回与另一笔有效测价都会落账。撤回后用新的请求编号重查，系统按“代表件实测 → 同款同簇实测按品相校正 → 目录兜底估价（显式标注）”裁定牌位报价依据，新回执的 `quote_basis` 与每条 `display_groups[].quote_basis` 写清采用的依据、证据和品相校正；撤回前已签回执仍可通过 `receipt` 回读当时报价。字段与并发约定见 [接口与运行数据](docs/SPEC.md) 的“实测报价撤回与牌位重签”。
+
 ## Compose
 
 ```sh
